@@ -6,7 +6,7 @@
 <meta name="theme-color" content="#2F5D3A">
 <meta name="apple-mobile-web-app-capable" content="yes">
 <title>Road Trip 2027</title>
-<!-- App version 21 -->
+<!-- App version 23 -->
 <link rel="manifest" href="manifest.json">
 <link rel="apple-touch-icon" href="icon-192.png">
 <meta name="apple-mobile-web-app-status-bar-style" content="black-translucent">
@@ -389,6 +389,49 @@
     body:not(.mode-map) .keybtn, body:not(.mode-map) .keycard { display: none; }
   }
 
+
+  /* ===== v22: Calendar view ===== */
+  .calhead h2 { font-size: 1.5rem; margin-bottom: 2px; }
+  .calhead p { color: var(--muted); margin-bottom: 10px; }
+  .calkey { display: flex; flex-wrap: wrap; gap: 6px 14px; font-size: 0.85rem; color: var(--muted); margin-bottom: 10px; }
+  .calkey i { display: inline-block; width: 14px; height: 14px; border-radius: 4px; vertical-align: -2px; margin-right: 5px; border: 1px solid var(--line); }
+  .calkey i.off { background: rgba(47,93,58,.16); border-color: rgba(47,93,58,.45); }
+  .calkey i.long { background: rgba(217,98,26,.14); border-color: var(--blaze); }
+  .calgrid { display: grid; grid-template-columns: repeat(7, minmax(0, 1fr)); gap: 4px; }
+  .calgrid .wd { text-align: center; font-size: 0.78rem; font-weight: 700; color: var(--muted); padding: 2px 0 4px; }
+  .calcell { min-height: 74px; border: 1px solid var(--line); border-radius: 10px; background: var(--surface); color: var(--ink);
+    padding: 5px 5px 6px; text-align: left; cursor: pointer; display: flex; flex-direction: column; gap: 2px; font: inherit; overflow: hidden; }
+  .calcell.blank { visibility: hidden; cursor: default; }
+  .calcell.off { background: rgba(47,93,58,.12); border-color: rgba(47,93,58,.4); }
+  .calcell.long { border-color: var(--blaze); }
+  .calcell .cn { font-weight: 700; font-size: 1rem; line-height: 1.1; }
+  .calcell .cplace { font-size: 0.78rem; font-weight: 700; line-height: 1.15; white-space: nowrap; overflow: hidden; text-overflow: ellipsis; }
+  .calcell .chrs { font-size: 0.76rem; line-height: 1.15; color: var(--muted); white-space: nowrap; }
+  .calcell.long .chrs { color: var(--blaze); font-weight: 700; }
+  .calcell .cshort { display: none; }
+  .calcell .cico { font-size: 0.85rem; line-height: 1; }
+  .calcell.today { box-shadow: 0 0 0 2px var(--road) inset; }
+  .calcell[aria-pressed="true"] { box-shadow: 0 0 0 3px var(--forest) inset; }
+  @media (max-width: 520px) { .calcell .cplace, .calcell .cmi { display: none; } .calcell .cshort { display: inline; } .calcell { min-height: 62px; padding: 4px 3px; } .calcell .chrs { font-size: 0.7rem; } }
+  @media (prefers-color-scheme: dark) { .calcell.off { background: rgba(124,192,139,.14); border-color: rgba(124,192,139,.4); } .calkey i.off { background: rgba(124,192,139,.2); } }
+  .calstats { display: grid; grid-template-columns: repeat(3, 1fr); gap: 8px; margin-bottom: 12px; }
+  .calstats div { background: var(--surface); border: 1px solid var(--line); border-radius: 12px; padding: 8px 10px; }
+  .calstats b { display: block; font-size: 1.2rem; }
+  .calstats span { font-size: 0.8rem; color: var(--muted); }
+
+  /* v23: Plan tab */
+  body.mode-today .toprow { display: none; }
+  .planday { scroll-margin-top: calc(var(--bar-h, 0px) + 8px); touch-action: pan-y; }
+  .daynav { display: grid; grid-template-columns: auto 1fr auto; gap: 8px; align-items: center; margin: 14px 0 10px; }
+  .daynav .mid { text-align: center; font-size: 0.85rem; color: var(--muted); }
+  .tbanner .btn { margin-top: 8px; background: #fff; color: var(--road); border-color: #fff; }
+  .backtoday { position: fixed; z-index: 760; right: 12px; bottom: calc(var(--tab-h) + 12px); border: 0; border-radius: 999px; padding: 10px 16px;
+    background: var(--road); color: #fff; font-weight: 700; box-shadow: 0 3px 10px rgba(0,0,0,.25); cursor: pointer; }
+  body.mode-map .backtoday { bottom: auto; top: calc(var(--bar-h, 70px) + 10px); }
+  .legtabs { flex-wrap: nowrap; overflow-x: auto; padding-bottom: 4px; -webkit-overflow-scrolling: touch; }
+  .legtabs button { flex: none; }
+  .navlink { display: inline-block; margin-left: 6px; font-weight: 700; color: var(--road); }
+
   /* Today view */
   #todayView { display: none; position: fixed; inset: 0; z-index: 450; overflow-y: auto; background: var(--bg);
     padding: calc(var(--bar-h, 70px) + 12px) 0 calc(var(--tab-h) + 24px); -webkit-overflow-scrolling: touch; }
@@ -441,12 +484,13 @@
 </header>
 
 <nav class="tabs" aria-label="Views">
-  <button data-mode="today" aria-pressed="false"><span aria-hidden="true">📍</span>Today</button>
+  <button data-mode="today" aria-pressed="false"><span aria-hidden="true">📅</span>Plan</button>
   <button data-mode="map" aria-pressed="true"><span aria-hidden="true">🗺️</span>Map</button>
   <button data-mode="list" aria-pressed="false"><span aria-hidden="true">📋</span>List</button>
   <button data-mode="ideas" aria-pressed="false"><span aria-hidden="true">💡</span>Ideas</button>
 </nav>
-<div id="todayView" aria-label="Today"></div>
+<div id="todayView" aria-label="Plan"></div>
+<button class="backtoday" id="backToday" hidden>↩ Back to today</button>
 
 <button class="locate" id="locateBtn" aria-label="Show where I am">◎</button>
 <button class="keybtn" id="keyBtn" aria-expanded="false" aria-controls="keyCard">🔑 Map key</button>
@@ -467,9 +511,9 @@
   <div class="sheet-body" id="sheetBody"></div>
 </section>
 
-<script src="config.js?v=21"></script>
-<script src="data.js?v=21"></script>
-<script src="route-geometry.js?v=21" onerror="window.ROUTE_GEOMETRY = null"></script>
+<script src="config.js?v=23"></script>
+<script src="data.js?v=23"></script>
+<script src="route-geometry.js?v=23" onerror="window.ROUTE_GEOMETRY = null"></script>
 <script src="https://cdnjs.cloudflare.com/ajax/libs/leaflet/1.9.4/leaflet.min.js"></script>
 <script src="https://cdnjs.cloudflare.com/ajax/libs/leaflet.markercluster/1.5.3/leaflet.markercluster.min.js"></script>
 <script>
@@ -746,6 +790,12 @@
     $("days").innerHTML = html;
     const sel = $("days").querySelector('[aria-pressed="true"]');
     if (sel) sel.scrollIntoView({ inline: "center", block: "nearest" });
+    updateBackToday();
+  }
+  function updateBackToday() {
+    const b = $("backToday"); if (!b) return;
+    const td = todayDiff(), live = td >= 0 && td < T.days.length;
+    b.hidden = !(live && selectedDay !== td && (mode === "map" || mode === "list"));
   }
 
   function highlightDay() {
@@ -756,8 +806,9 @@
     });
   }
 
+  let mapDay;
   function selectDay(i, fly = true) {
-    selectedDay = i;
+    selectedDay = i; mapDay = i;
     renderDays();
     showStage(i === null ? null : stageOf(i), false);
     highlightDay();
@@ -842,7 +893,7 @@
       html += `<button class="dayhead ${i === selectedDay ? "focus" : ""}" data-focusday="${i}">
           <span>Day ${i + 1} · ${WD[dt.getDay()]} ${MONTHS[dt.getMonth()]} ${dt.getDate()} · ${esc(d.title)}</span>
           <small>${d.drive ? `🚗 ${d.drive.miles} mi` : d.ride ? "🚵" : ""}</small></button>`;
-      if (navCat === "all" && d.drive) html += `<p class="fineprint" style="margin:4px 2px 0">${esc(d.drive.from)} to ${esc(d.drive.to)}, about ${d.drive.hours} hours</p>`;
+      if (navCat === "all" && d.drive) { const nu = dayNavUrl(i); html += `<p class="fineprint" style="margin:4px 2px 0">${esc(d.drive.from)} to ${esc(d.drive.to)}, about ${d.drive.hours} hours${nu ? `<a class="navlink" href="${nu}" target="_blank" rel="noopener">▶ Navigate the day</a>` : ""}</p>`; }
       if (navCat === "all" && d.note) html += `<p class="fineprint" style="margin:4px 2px 0">⚠️ ${esc(d.note)}</p>`;
       html += items.length ? `<ul class="stops">${items.map(id => stopItem(id, label(id))).join("")}</ul>`
         : `<p class="fineprint" style="margin:6px 2px">Nothing in this category on this day.</p>`;
@@ -930,7 +981,7 @@
         <h3 class="section-title">My spots (${mine.length})</h3>
         ${mine.length ? `<ul class="stops">${mine.map(s => stopItem(s.id, s.day === null || s.day === undefined ? (MY_CATS[s.cat] || MY_CATS.note).label : `Day ${s.day + 1} · ${(MY_CATS[s.cat] || MY_CATS.note).label}`)).join("")}</ul>`
           : `<p class="fineprint">Nothing added yet. Tap “+ Add a spot” to drop a pin anywhere on the map.</p>`}
-        <p class="fineprint">App version 21 (Wichita)</p>
+        <p class="fineprint">App version 23 (Plan tab)</p>
         <h3 class="section-title">Share my spots</h3>
         <p class="fineprint">Spots are saved on this phone. To share them, export a file and import it on another phone.</p>
         <div class="btnrow">
@@ -1230,7 +1281,7 @@
 
   // ---------- list mode ----------
   let mode = store.get("mode2", "map");
-  const legName = i => (i <= 7 ? "Leg 1: Home to Dillon" : i <= 22 ? "Leg 2: Dillon to Big Sky" : "Leg 3: Big Sky to home");
+  const legName = i => { const k = stageOf(i); return STAGES[k] ? `Leg ${k + 1}: ${STAGES[k].title}` : ""; };
 
   function prow(id, label, opts = {}) {
     const isIdea = !P[id] && !!IDEA[id];
@@ -1309,8 +1360,8 @@
       <button class="btn" data-expand="all">Expand all</button>
       <button class="btn" data-expand="none">Collapse all</button>
       <button class="btn add" data-addspot="1">+ Add a spot</button></div>
-      <div class="legtabs" role="group" aria-label="Show a leg on the map">${[1, 2, 3].map(n =>
-        `<button class="btn" data-leg="${n}" aria-pressed="${activeLeg === n}" aria-label="Show ${LEGS[n].label} on the map">🗺️ Leg ${n}</button>`).join("")}</div>`;
+      <div class="legtabs" role="group" aria-label="Show a leg on the map">🗺️ ${Object.keys(LEGS).map(Number).map(n =>
+        `<button class="btn" data-leg="${n}" aria-pressed="${activeLeg === n}" aria-label="Show ${esc(LEGS[n].label)} on the map" title="${esc(LEGS[n].label)}">Leg ${n}</button>`).join("")}</div>`;
     let lastLeg = "";
     let shown = 0;
     T.days.forEach((d, i) => {
@@ -1340,6 +1391,8 @@
   function setBarHeight() { document.documentElement.style.setProperty("--bar-h", document.querySelector(".bar").offsetHeight + "px"); }
 
   function setMode(m) {
+    if (m === "cal") m = "today";
+    if (m === "today" && selectedDay === null) { selectedDay = todayIndex(); renderDays(); }
     mode = m; store.set("mode2", m);
     document.body.classList.toggle("mode-list", m === "list");
     document.body.classList.toggle("mode-map", m === "map");
@@ -1349,15 +1402,16 @@
     document.querySelectorAll("[data-mode]").forEach(b => b.setAttribute("aria-pressed", b.dataset.mode === m));
     if (m === "list") {
       renderList(); initPreview();
-      setTimeout(() => { if (activeDay === null && !activeLeg) { const td = todayDiff(); previewDay(td >= 0 && td < T.days.length ? td : (Number((document.querySelector("details.dayc[open]") || {}).dataset?.i) || 0)); } else refreshPreview(); }, 60);
+      setTimeout(() => { if (selectedDay !== null) scrollToDay(selectedDay); else if (activeDay === null && !activeLeg) { const td = todayDiff(); previewDay(td >= 0 && td < T.days.length ? td : (Number((document.querySelector("details.dayc[open]") || {}).dataset?.i) || 0)); } else refreshPreview(); }, 60);
     }
     else if (m === "ideas") renderIdeas();
     else if (m === "today") renderToday();
-    else { setTimeout(() => { map.invalidateSize(); highlightDay(); }, 0); }
+    else { setTimeout(() => { map.invalidateSize(); if (selectedDay !== mapDay) selectDay(selectedDay); else highlightDay(); }, 0); }
+    setBarHeight(); updateBackToday();
   }
 
   // ---------- list map preview ----------
-  const LEGS = { 1: { label: "Leg 1: Home to Dillon", from: 0, to: 7 }, 2: { label: "Leg 2: Dillon to Big Sky", from: 8, to: 22 }, 3: { label: "Leg 3: Big Sky to home", from: 23, to: 28 } };
+  const LEGS = Object.fromEntries(STAGES.map((st, k) => [k + 1, { label: `Leg ${k + 1}: ${st.title}`, from: st.from, to: st.to }]));
   let pmap = null, pLayer = null, activeDay = null, activeLeg = null, suppressToggle = false;
 
   function initPreview() {
@@ -1791,7 +1845,7 @@
   }
 
   // ---------- Today view ----------
-  let todayPick = null, nearCat = null, lastPos = null, nearNote = "";
+  let nearCat = null, lastPos = null, nearNote = "";
   const miles = (a, b) => {
     const R = 3958.8, toR = x => x * Math.PI / 180;
     const dLat = toR(b[0] - a[0]), dLng = toR(b[1] - a[1]);
@@ -1799,7 +1853,7 @@
     return 2 * R * Math.asin(Math.sqrt(h));
   };
   function todayIndex() {
-    if (todayPick !== null) return todayPick;
+    if (selectedDay !== null) return selectedDay;
     const td = todayDiff();
     return td < 0 ? 0 : td >= T.days.length ? T.days.length - 1 : td;
   }
@@ -1826,13 +1880,72 @@
     const p = P[id]; return p.emoji || (KIND[p.type] || {}).icon || "📍";
   }
 
+  // ---------- calendar (top of the Plan tab) ----------
+  function calCity(i) {
+    for (let k = i; k >= 0; k--) { const d = T.days[k]; if (d.drive) return d.drive.to.replace(/, [A-Z]{2}$/, ""); }
+    return "Home";
+  }
+  function calHTML(sel) {
+    const td = todayDiff(), days = T.days, lead = parse(days[0].date).getDay();
+    const driveDays = days.filter(d => d.drive), miles = driveDays.reduce((a, d) => a + (Number(d.drive.miles) || 0), 0);
+    const hrs = driveDays.reduce((a, d) => a + (parseFloat(d.drive.hours) || 0), 0);
+    let grid = ["Sun", "Mon", "Tue", "Wed", "Thu", "Fri", "Sat"].map(w => `<div class="wd">${w}</div>`).join("");
+    for (let k = 0; k < lead; k++) grid += `<div class="calcell blank" aria-hidden="true"></div>`;
+    days.forEach((d, i) => {
+      const long = d.drive && parseFloat(d.drive.hours) >= 8;
+      const cls = ["calcell", d.drive ? "drive" : "off", long ? "long" : "", i === td ? "today" : ""].join(" ");
+      const ico = (d.drive ? "🚗" : "") + (d.ride ? "🚵" : "") + (!d.drive && !d.ride ? "🌿" : "");
+      const label = `${longDate(d.date)}: ${d.title}. ${d.drive ? `Drive ${d.drive.hours} hours, ${d.drive.miles} miles to ${d.drive.to}.` : "No driving."}`;
+      grid += `<button class="${cls}" data-calday="${i}" aria-pressed="${i === sel}" aria-label="${esc(label)}">
+        <span class="cn">${parse(d.date).getDate()}</span>
+        <span class="cplace">${esc(calCity(i))}</span>
+        <span class="chrs">${d.drive ? `${d.drive.hours} h<span class="cmi"> · ${d.drive.miles} mi</span>` : `<span class="cmi">No drive</span><span class="cshort">Off</span>`}</span>
+        <span class="cico" aria-hidden="true">${ico}</span></button>`;
+    });
+    return `<div class="calstats">
+        <div><b>${driveDays.length}</b><span>driving days</span></div>
+        <div><b>${days.length - driveDays.length}</b><span>days off the road</span></div>
+        <div><b>${Math.round(hrs)} h</b><span>${miles.toLocaleString()} miles</span></div>
+      </div>
+      <div class="calkey"><span><i class="off"></i>No driving</span><span><i></i>Driving day</span><span><i class="long"></i>8+ hours</span><span>🚵 Riding</span></div>
+      <div class="calgrid" role="group" aria-label="Trip days, July 2027">${grid}</div>`;
+  }
+  // Move the Plan tab to a day; the same day carries to Map and List
+  function planGo(i, scroll) {
+    if (i === null || i === undefined || isNaN(i)) return;
+    selectedDay = Math.max(0, Math.min(T.days.length - 1, i));
+    renderDays(); renderToday();
+    if (scroll) { const el = $("planDay"); if (el) el.scrollIntoView({ behavior: "smooth", block: "start" }); }
+  }
+  // Swipe left or right on the day details to change days
+  let swipe = null;
+  $("todayView").addEventListener("touchstart", e => { if (!e.target.closest("#planDay")) return; const t = e.touches[0]; swipe = { x: t.clientX, y: t.clientY }; }, { passive: true });
+  $("todayView").addEventListener("touchend", e => {
+    if (!swipe) return; const t = e.changedTouches[0], dx = t.clientX - swipe.x, dy = t.clientY - swipe.y; swipe = null;
+    if (Math.abs(dx) > 70 && Math.abs(dy) < 50) planGo(todayIndex() + (dx < 0 ? 1 : -1), false);
+  }, { passive: true });
+
+  // Google Maps directions for a driving day: planned stops in route order, ending at that night's stop
+  function dayStops(i) {
+    const d = T.days[i];
+    let stops = [...(d.ride ? d.ride.places : []), ...(d.meals || []).map(m => m[1]), ...(d.fun || []), ...(d.extra || []), ...mine.filter(s => s.day === i).map(s => s.id)]
+      .filter((id, k, a) => a.indexOf(id) === k && id !== d.stay);
+    return d.drive ? routeOrder(stops) : stops;
+  }
+  function dayNavUrl(i) {
+    const d = T.days[i], stay = P[d.stay];
+    if (!d.drive || !stay) return "";
+    const wps = dayStops(i).map(itemLatLng).filter(Boolean).slice(0, 8).map(ll => `${ll[0]},${ll[1]}`).join("|");
+    return `https://www.google.com/maps/dir/?api=1&destination=${stay.lat},${stay.lng}&travelmode=driving${wps ? "&waypoints=" + encodeURIComponent(wps) : ""}`;
+  }
+
   function renderToday() {
     const td = todayDiff(), live = td >= 0 && td < T.days.length;
     const i = todayIndex(), d = T.days[i], st = STAGES[stageOf(i)];
     const isToday = live && i === td;
     let banner;
-    if (todayPick !== null && !isToday) banner = `<b>Looking at Day ${i + 1}</b>${live ? `Today is Day ${td + 1}. Tap “All” in the day strip to go back to today.` : "Tap “All” in the day strip to go back."}`;
-    else if (td < 0) banner = `<b>${-td} days until the trip</b>This is a preview of Day 1. During the trip, this screen opens to that day automatically.`;
+    if (live && !isToday) banner = `<b>Looking at Day ${i + 1}</b>Today is Day ${td + 1}.<br><button class="btn" data-backtoday="1">↩ Back to today</button>`;
+    else if (td < 0) banner = `<b>${-td} days until the trip</b>Tap a day to see its plan. During the trip, this tab opens to that day.`;
     else if (td >= T.days.length) banner = `<b>Trip complete</b>Showing the last day.`;
     else banner = `<b>Today: Day ${td + 1} of ${T.days.length}</b>${esc(st ? "Leg " + (stageOf(i) + 1) + ": " + st.title : "")}`;
 
@@ -1843,17 +1956,21 @@
     const nextId = stops.find(id => !done[id]);
     const stay = P[d.stay];
 
-    let navUrl = "";
-    if (d.drive && stay) {
-      const wps = stops.map(itemLatLng).filter(Boolean).slice(0, 8).map(ll => `${ll[0]},${ll[1]}`).join("|");
-      navUrl = `https://www.google.com/maps/dir/?api=1&destination=${stay.lat},${stay.lng}&travelmode=driving${wps ? "&waypoints=" + encodeURIComponent(wps) : ""}`;
-    }
+    const navUrl = dayNavUrl(i);
     const dayIdeas = showIdeas ? IDEAS.filter(x => x.day === i) : [];
     const tomorrow = T.days[i + 1];
 
     $("todayView").innerHTML = `<div class="listwrap">
       <div class="tbanner">${banner}</div>
-      <div class="head">${shield(i + 1)}<div><h2>${esc(d.title)}</h2><p>${longDate(d.date)}</p></div></div>
+      ${calHTML(i)}
+      <div class="planday" id="planDay">
+      <div class="daynav">
+        <button class="btn" data-todaypick="${i - 1}" ${i === 0 ? "disabled" : ""} aria-label="Previous day">‹ ${i === 0 ? "Previous" : "Day " + i}</button>
+        <span class="mid">Swipe or tap to change days</span>
+        <button class="btn" data-todaypick="${i + 1}" ${i === T.days.length - 1 ? "disabled" : ""} aria-label="Next day">${i === T.days.length - 1 ? "Next" : "Day " + (i + 2)} ›</button>
+      </div>
+      <div class="head">${shield(i + 1)}<div><h2>${esc(d.title)}</h2><p>${longDate(d.date)}${st ? " · Leg " + (stageOf(i) + 1) + ": " + esc(st.title) : ""}</p></div></div>
+      <div class="btnrow" style="margin-bottom:12px"><button class="btn" data-planto="map">🗺️ See on map</button><button class="btn" data-planto="list">📋 See in list</button></div>
 
       ${d.drive ? `<div class="tcard"><h3>🚗 The drive</h3>
         <p>${esc(d.drive.from)} to ${esc(d.drive.to)}, about ${d.drive.miles} miles and ${d.drive.hours} hours.</p>
@@ -1903,6 +2020,7 @@
         <span class="fineprint">${tomorrow.drive ? `${esc(tomorrow.drive.from)} to ${esc(tomorrow.drive.to)}, ${tomorrow.drive.miles} mi` : "No long drive"}</span></p>
         <button class="btn" data-todaypick="${i + 1}">See tomorrow</button></div>` : ""}
 
+      </div>
       <p class="fineprint">${offlineReady ? "✓ Saved for offline use: the plan, ideas, and any map areas you’ve already viewed." : "Open this site once on Wi-Fi so it’s saved for offline use."}</p>
     </div>`;
   }
@@ -1947,7 +2065,7 @@
   $("days").onclick = e => {
     const b = e.target.closest("[data-day]"); if (!b) return;
     const di = b.dataset.day === "all" ? null : Number(b.dataset.day);
-    if (mode === "today") { todayPick = di; selectedDay = di; renderDays(); renderToday(); $("todayView").scrollTo({ top: 0 }); return; }
+    if (mode === "today") { selectedDay = di === null ? todayIndex() : di; renderDays(); renderToday(); return; }
     if (mode === "ideas") setMode("list");
     if (mode === "list") { selectedDay = di; renderDays(); if (di === null) $("listView").scrollTo({ top: 0 }); else scrollToDay(di); return; }
     selectDay(di);
@@ -1955,6 +2073,9 @@
   document.addEventListener("click", e => {
     const t = e.target;
     const mb = t.closest("[data-mode]"); if (mb) { setMode(mb.dataset.mode); return; }
+    const cd = t.closest("[data-calday]"); if (cd) { planGo(Number(cd.dataset.calday), true); return; }
+    if (t.closest("[data-backtoday]") || t.id === "backToday") { const td2 = todayDiff(); if (mode === "map") selectDay(td2); else if (mode === "list") { selectedDay = td2; renderDays(); scrollToDay(td2); } else planGo(td2, true); return; }
+    const pt = t.closest("[data-planto]"); if (pt) { setMode(pt.dataset.planto); return; }
     const it = t.closest("[data-ideastab]"); if (it) { ideasTab = it.dataset.ideastab; store.set("ideasTab", ideasTab); renderIdeas(); $("ideasView").scrollTo({ top: 0 }); return; }
     const sa = t.closest("[data-showalt]"); if (sa) { const a = allAlts().find(x => x.id === sa.dataset.showalt); if (a) showAlt(a); return; }
     if (t.closest("[data-hidealt]")) { hideAlt(); return; }
@@ -1986,11 +2107,11 @@
     }
     if (t.closest("#keyBtn")) { const c = $("keyCard"); c.hidden = !c.hidden; $("keyBtn").setAttribute("aria-expanded", String(!c.hidden)); if (!c.hidden) renderKey(); return; }
     const nb = t.closest("[data-near]"); if (nb) { pickNear(nb.dataset.near); return; }
-    const tp = t.closest("[data-todaypick]"); if (tp) { todayPick = Number(tp.dataset.todaypick); selectedDay = todayPick; renderDays(); renderToday(); $("todayView").scrollTo({ top: 0 }); return; }
+    const tp = t.closest("[data-todaypick]"); if (tp) { planGo(Number(tp.dataset.todaypick), true); return; }
     const sg = t.closest("[data-stage]");
-    if (sg) { const v = sg.dataset.stage; selectedDay = null; renderDays(); if (v !== "all") setOpen(true); showStage(v === "all" ? null : Number(v)); return; }
+    if (sg) { const v = sg.dataset.stage; selectedDay = null; mapDay = null; renderDays(); if (v !== "all") setOpen(true); showStage(v === "all" ? null : Number(v)); return; }
     const fd = t.closest("[data-focusday]");
-    if (fd) { const i = Number(fd.dataset.focusday); selectedDay = selectedDay === i ? null : i; renderDays(); drawStageRoute(); highlightDay(); renderStageSheet();
+    if (fd) { const i = Number(fd.dataset.focusday); selectedDay = selectedDay === i ? null : i; mapDay = selectedDay; renderDays(); drawStageRoute(); highlightDay(); renderStageSheet();
       const b = stageBounds(activeStage, selectedDay === null ? undefined : i); if (b) map.fitBounds(b, Object.assign(fitPad(), { maxZoom: 12 })); return; }
     if (t.closest("[data-backsheet]")) { renderSheet(); return; }
     const pd = t.closest("[data-pday]"); if (pd) { scrollToDay(Number(pd.dataset.pday)); return; }
@@ -2041,6 +2162,7 @@
     const el = e.target;
     if (suppressToggle || !el.matches || !el.matches("details.dayc") || !el.open) return;
     previewDay(Number(el.dataset.i));
+    if (selectedDay !== Number(el.dataset.i)) { selectedDay = Number(el.dataset.i); renderDays(); }
   }, true);
   window.addEventListener("resize", () => { if (pmap && mode === "list") pmap.invalidateSize(); });
 
@@ -2112,6 +2234,6 @@
   if (mode === "list" && startDay !== null) scrollToDay(startDay);
 })();
 </script>
-<script type="module" src="sync.js?v=21"></script>
+<script type="module" src="sync.js?v=23"></script>
 </body>
 </html>
